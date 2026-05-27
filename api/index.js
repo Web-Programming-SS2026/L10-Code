@@ -21,8 +21,8 @@ const NAMES = [
   ["Michael", "Chang"], ["Rudolf", "Schraml"], ["Hannes", "Obermoser"]
 ];
 const STUDENTS = Object.fromEntries(NAMES.map(([givenName, surname]) => {
-  let id = (givenName[0] + surname).toLowerCase();
-  return [id, { id, givenName, surname, dept: null, unitsCompleted: 0, isAlum: false }];
+  let userId = (givenName[0] + surname).toLowerCase();
+  return [userId, { userId, givenName, surname, dept: null, unitsCompleted: 0, isAlum: false }];
 }));
 
 api.get("/students", (req, res) => {
@@ -32,29 +32,29 @@ api.get("/students", (req, res) => {
     query = query.toLowerCase();
     students = students.filter(s => `${s.givenName} ${s.surname}`.toLowerCase().includes(query));
   }
-  res.json({ students: students.map(({ id, givenName, surname }) => ({ id, givenName, surname })) });
+  res.json({ students: students.map(({ userId, givenName, surname }) => ({ userId, givenName, surname })) });
 });
 
-api.use("/students/:id", (req, res, next) => {
-  let id = req.params.id;
-  let student = STUDENTS[id];
+api.use("/students/:userId", (req, res, next) => {
+  let userId = req.params.userId;
+  let student = STUDENTS[userId];
   if (!student) {
-    res.status(404).json({ error: `Can't find student ${id}` });
+    res.status(404).json({ error: `Can't find student ${userId}` });
     return;
   }
   next();
 });
 
-api.get("/students/:id", (req, res) => {
-  let student = STUDENTS[req.params.id];
+api.get("/students/:userId", (req, res) => {
+  let student = STUDENTS[req.params.userId];
   res.json(student);
 });
 
-api.patch("/students/:id", (req, res) => {
-  let student = STUDENTS[req.params.id];
+api.patch("/students/:userId", (req, res) => {
+  let student = STUDENTS[req.params.userId];
   if ("dept" in req.body) {
     if (student.dept && student.dept !== req.body.dept) {
-      res.status(400).json({ error: `${student.id} already declared ${student.dept}` });
+      res.status(400).json({ error: `${student.userId} already declared ${student.dept}` });
       return;
     }
     student.dept = req.body.dept.toUpperCase();
@@ -65,17 +65,17 @@ api.patch("/students/:id", (req, res) => {
   res.json(student);
 });
 
-api.get("/students/:id/courses", (req, res) => {
+api.get("/students/:userId/courses", (req, res) => {
   res.json({ courses: [
     { code: "CS107", units: 5 }, { code: "CS193X", units: 3 }
   ] });
 });
 
-api.post("/students/:id/graduate", (req, res) => {
-  let student = STUDENTS[req.params.id];
-  if (student.isAlum) res.status(400).json({ error: `${student.id} already graduated` });
-  else if (!student.dept) res.status(400).json({ error: `${student.id} hasn't declared yet` });
-  else if (student.unitsCompleted < 180) res.status(400).json({ error: `${student.id} doesn't have enough units` });
+api.post("/students/:userId/graduate", (req, res) => {
+  let student = STUDENTS[req.params.userId];
+  if (student.isAlum) res.status(400).json({ error: `${student.userId} already graduated` });
+  else if (!student.dept) res.status(400).json({ error: `${student.userId} hasn't declared yet` });
+  else if (student.unitsCompleted < 180) res.status(400).json({ error: `${student.userId} doesn't have enough units` });
   else {
     student.isAlum = true;
     res.json({ success: true });
