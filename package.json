@@ -1,0 +1,26 @@
+{
+  "name": "@webprog25/lect11",
+  "version": "2023.spr",
+  "description": "APIs",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "dependencies": {
+    "chokidar": "^3.5.3",
+    "express": "^4.18.2",
+    "nodemon": "^3.1.14",
+    "socket.io": "^4.6.1"
+  },
+  "scripts": {
+    "start": "nodemon"
+  },
+  "nodemonConfig": {
+    "signal": "SIGTERM",
+    "watch": [
+      "api",
+      "lib",
+      "server.js"
+    ]
+  }
+}
